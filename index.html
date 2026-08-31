@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دورة لغة C الشاملة — من الصفر إلى الاحتراف</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --sidebar-bg: #1a1a2e;
+            --sidebar-hover: #16213e;
+            --sidebar-active: #0f3460;
+            --card-bg: #ffffff;
+            --text: #2d2d2d;
+            --text-light: #6b7280;
+            --text-white: #ffffff;
+            --primary: #4361ee;
+            --primary-light: #eef1ff;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --code-bg: #1e1e2e;
+            --code-text: #e0e0e0;
+            --border: #e5e7eb;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-main: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            --font-code: 'Consolas', 'Monaco', 'Courier New', monospace;
+            --sidebar-width: 300px;
+            --header-height: 64px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            color: var(--text-white);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform var(--transition);
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        .sidebar-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .progress-container {
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .progress-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+        .nav-chapter {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all var(--transition);
+            border-right: 3px solid transparent;
+            position: relative;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .nav-chapter:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+        .nav-chapter.active {
+            background: var(--sidebar-active);
+            border-right-color: var(--success);
+            color: #fff;
+        }
+        .nav-chapter .ch-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            transition: all var(--transition);
+        }
+        .nav-chapter.active .ch-num {
+            background: var(--success);
+            color: #1a1a2e;
+        }
+        .nav-chapter .ch-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            line-height: 1.3;
+            flex: 1;
+        }
+        .nav-chapter .ch-check {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            flex-shrink: 0;
+            transition: all var(--transition);
+        }
+        .nav-chapter.completed .ch-check {
+            background: var(--success);
+            border-color: var(--success);
+            color: #1a1a2e;
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* ===== Header ===== */
+        .top-header {
+            background: var(--card-bg);
+            padding: 0 30px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .top-header .logo {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        .top-header .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            width: 300px;
+            border: 1px solid var(--border);
+        }
+        .top-header .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            width: 100%;
+            color: var(--text);
+        }
+        .top-header .search-box svg {
+            width: 16px;
+            height: 16px;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* ===== Content Area ===== */
+        .content-area {
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ===== Chapter Section ===== */
+        .chapter-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .chapter-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chapter-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .chapter-header .ch-badge {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .chapter-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .chapter-header p {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+        }
+        .card-title .icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .icon-blue {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .icon-green {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .icon-orange {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .icon-purple {
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+        .icon-red {
+            background: #fce4ec;
+            color: #c62828;
+        }
+        .icon-cyan {
+            background: #e0f7fa;
+            color: #00695c;
+        }
+        .icon-pink {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        /* ===== Tables ===== */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        table th {
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 12px;
+            text-align: right;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        table tr:nth-child(even) td {
+            background: #fafafa;
+        }
+        table tr:hover td {
+            background: var(--primary-light);
+        }
+
+        /* ===== Code Blocks ===== */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: var(--radius-sm);
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .code-block .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .code-block .code-lang {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.75rem;
+            font-family: var(--font-code);
+        }
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-family: var(--font-main);
+            transition: all var(--transition);
+        }
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .copy-btn.copied {
+            background: var(--success);
+            border-color: var(--success);
+            color: #1a1a2e;
+        }
+        .code-block pre {
+            padding: 16px;
+            overflow-x: auto;
+            margin: 0;
+            font-family: var(--font-code);
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: var(--code-text);
+            direction: ltr;
+            text-align: left;
+        }
+        .code-block pre code {
+            font-family: var(--font-code);
+            color: var(--code-text);
+        }
+
+        /* Syntax highlighting */
+        .tok-comment {
+            color: #6272a4;
+            font-style: italic;
+        }
+        .tok-keyword {
+            color: #ff79c6;
+            font-weight: bold;
+        }
+        .tok-string {
+            color: #f1fa8c;
+        }
+        .tok-type {
+            color: #8be9fd;
+        }
+        .tok-number {
+            color: #bd93f9;
+        }
+        .tok-func {
+            color: #50fa7b;
+        }
+        .tok-preprocessor {
+            color: #ffb86c;
+        }
+
+        /* ===== Alerts ===== */
+        .alert {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            margin: 15px 0;
+            font-size: 0.9rem;
+            border-right: 4px solid;
+        }
+        .alert-info {
+            background: #e8f4fd;
+            border-color: #2196f3;
+            color: #0d47a1;
+        }
+        .alert-warning {
+            background: #fff8e1;
+            border-color: #ff9800;
+            color: #e65100;
+        }
+        .alert-danger {
+            background: #fce4ec;
+            border-color: #f44336;
+            color: #b71c1c;
+        }
+        .alert-success {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #1b5e20;
+        }
+        .alert-tip {
+            background: #f3e5f5;
+            border-color: #9c27b0;
+            color: #4a148c;
+        }
+
+        /* ===== Exercises ===== */
+        .exercise-item {
+            border-right: 3px solid var(--primary);
+            padding: 12px 18px;
+            margin: 12px 0;
+            background: var(--primary-light);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+        .exercise-item h4 {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+        .exercise-item p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* ===== Quiz ===== */
+        .quiz-question {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            margin: 12px 0;
+        }
+        .quiz-question p {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .quiz-answer {
+            padding: 8px 12px;
+            background: var(--card-bg);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            border-right: 3px solid var(--success);
+        }
+
+        /* ===== Key Points ===== */
+        .key-point {
+            background: #fffde7;
+            border: 1px solid #fff9c4;
+            border-radius: var(--radius-sm);
+            padding: 12px 18px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+        .key-point strong {
+            color: #f57f17;
+        }
+
+        /* ===== Tabs within chapters ===== */
+        .chapter-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0;
+        }
+        .chapter-tab {
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            border: none;
+            background: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all var(--transition);
+            font-family: var(--font-main);
+        }
+        .chapter-tab:hover {
+            color: var(--primary);
+        }
+        .chapter-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== Completion Button ===== */
+        .complete-btn {
+            background: var(--success);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--font-main);
+            transition: all var(--transition);
+            display: block;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .complete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(6, 214, 160, 0.3);
+        }
+        .complete-btn.completed {
+            background: var(--text-light);
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(100%);
+                box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-right: 0;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            .content-area {
+                padding: 15px;
+            }
+            .top-header .search-box {
+                width: 180px;
+            }
+            .chapter-header h1 {
+                font-size: 1.3rem;
+            }
+            table {
+                font-size: 0.8rem;
+            }
+            .code-block pre {
+                font-size: 0.72rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .top-header .search-box {
+                display: none;
+            }
+            .chapter-tabs {
+                flex-direction: column;
+            }
+            .chapter-tab {
+                text-align: right;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>📘 دورة لغة C</h2>
+            <p>من الصفر إلى الاحتراف</p>
+        </div>
+        <div class="progress-container">
+            <div class="progress-text">
+                <span>تقدمك</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav">
+            <!-- Filled by JS -->
+        </nav>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <button class="mobile-toggle" id="mobileToggle" aria-label="القائمة">☰</button>
+            <span class="logo">💻 C Programming Academy</span>
+            <div class="search-box">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="searchInput" placeholder="ابحث في الدورة..." aria-label="بحث">
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-area" id="contentArea">
+            <!-- All chapters injected by JS -->
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>📚 دورة لغة C الشاملة — جميع الحقوق محفوظة © 2026</p>
+            <p style="margin-top:4px;font-size:0.75rem;">صُممت بعناية لتعليم البرمجة من الصفر إلى الاحتراف</p>
+        </div>
+    </div>
+
+    <script>
+        // ===== COURSE DATA =====
+        const chapters = [{
+            id: 0,
+            title: 'ما هي لغة C؟',
+            shortTitle: 'مقدمة نظرية',
+            icon: '🧠',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 0</span>
+                            <h1>ما هي لغة C؟</h1>
+                            <p>التعريف العميق، آلية العمل، الفلسفة، وخريطة الطريق</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تكليفات</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">📘</span> التعريف العميق</div>
+                                <p>لغة C ليست مجرد لغة برمجة؛ هي <strong>"لغة الآلة ذات الطابع الإنساني"</strong>.</p>
+                                <ul style="padding-right:20px;margin-top:10px;">
+                                    <li><strong>لغة إجرائية (Procedural):</strong> تعتمد على تنفيذ الأوامر تسلسلياً (خطوة بخطوة) من الأعلى إلى الأسفل.</li>
+                                    <li><strong>لغة منخفضة المستوى (Low-level):</strong> تمنحك تحكماً شبه كامل في ذاكرة الحاسوب ومعالجه — وهذه ميزتها وليست عيبها.</li>
+                                    <li><strong>اللغة الأم:</strong> لأنظمة التشغيل (ويندوز، لينكس، ماك) ومعظم البرامج الأساسية والألعاب الضخمة.</li>
+                                </ul>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">⚙️</span> كيف تعمل لغة C؟</div>
+                                <p>لغة C هي <strong>لغة مترجمة (Compiled)</strong>، وليست مفسرة مثل بايثون. تمر عملية التنفيذ بأربع مراحل:</p>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>المرحلة</th><th>الاسم</th><th>الوظيفة</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><td>المعالجة المسبقة (Preprocessing)</td><td>استيراد المكتبات مثل <code>#include &lt;stdio.h&gt;</code></td></tr>
+                                            <tr><td>2</td><td>الترجمة (Compilation)</td><td>تحويل الكود إلى لغة التجميع (Assembly)</td></tr>
+                                            <tr><td>3</td><td>التجميع (Assembly)</td><td>تحويل لغة التجميع إلى صفر وواحد (Binary)</td></tr>
+                                            <tr><td>4</td><td>الربط (Linking)</td><td>ربط الكود بالمكتبات لتكوين ملف <code>.exe</code></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-info">
+                                    <strong>💡 الخلاصة العملية:</strong> عند تشغيل البرنامج، أنت تشغل ملفاً ثنائياً مستقلاً تماماً، لا يحتاج لمترجم بعد ذلك.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">💡</span> فلسفة اللغة (روحها)</div>
+                                <p>تعتمد لغة C على مبدأ <strong>"أنت المسؤول"</strong> وتتبع ثلاث قيم مقدسة:</p>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>القيمة</th><th>التفصيل</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>الكفاءة (Efficiency)</td><td>تحويل مباشر إلى تعليمات معالج = سرعة قصوى</td></tr>
+                                            <tr><td>الشفافية (Transparency)</td><td>لا يوجد "سحر" — أنت تتحكم في كل شيء</td></tr>
+                                            <tr><td>البساطة (Simplicity)</td><td>عدد أوامر أساسية قليل = تعلم الجوهر وليس الحيل</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🏆</span> فوائد تعلم لغة C</div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>الفائدة</th><th>التفصيل</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>فهم المؤشرات</td><td>الوحيد الذي يفهم أن المتغيرات هي عناوين في الـ RAM</td></tr>
+                                            <tr><td>إتقان اللغات الأخرى</td><td>بايثون وجافا سكربت تصبح "تغيير لغة لوحة مفاتيح"</td></tr>
+                                            <tr><td>الأنظمة المدمجة</td><td>الروبوتات، السيارات ذاتية القيادة، أنظمة الطيران</td></tr>
+                                            <tr><td>تحسين الذكاء المنطقي</td><td>التفكير الخوارزمي قبل كتابة أي سطر</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🛠️</span> خريطة الطريق</div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>المرحلة</th><th>الأسبوع</th><th>الموضوع</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><td>الأول</td><td>المتغيرات، الثوابت، أنواع البيانات، الإدخال/الإخراج</td></tr>
+                                            <tr><td>2</td><td>الثاني</td><td>جمل التحكم (If, Switch) والحلقات (For, While)</td></tr>
+                                            <tr><td>3</td><td>الثالث</td><td>المصفوفات والسلاسل النصية</td></tr>
+                                            <tr><td>4</td><td>الرابع</td><td>المؤشرات والذاكرة الديناميكية</td></tr>
+                                            <tr><td>5</td><td>الخامس</td><td>الدوال وتقسيم البرنامج</td></tr>
+                                            <tr><td>6</td><td>السادس</td><td>مشروع تطبيقي شامل</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🔗</span> الربط بين الذاكرة ولغة C</div>
+                                <p>عندما تكتب في لغة C:</p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code>int x = 5;</code></pre>
+                                </div>
+                                <p>فأنت تقول للمعالج حرفياً:</p>
+                                <div class="alert alert-tip">
+                                    <em>"يا معالج، خذ لي 4 خانات (4 بايت) متجاورة من الـ RAM، ضع فيها الرقم 5 بالنظام الثنائي (00000000 00000000 00000000 00000101)، وسَمِّ عنوان أول خانة باسم x، وأنا سأتولى الباقي."</em>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال توضيحي: الذاكرة</div>
+                                <p>تخيل أن الـ RAM هي مدينة ضخمة، وكل بيت (بايت) له رقم شارع فريد (العنوان).</p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-comment">// في لغة C — كل شيء يبدأ من الذاكرة</span>
+<span class="tok-type">int</span> age = <span class="tok-number">25</span>;     <span class="tok-comment">// حجز 4 بايتات في الذاكرة</span>
+<span class="tok-type">char</span> letter = <span class="tok-string">'A'</span>; <span class="tok-comment">// حجز بايت واحد</span>
+<span class="tok-type">float</span> pi = <span class="tok-number">3.14</span>;   <span class="tok-comment">// حجز 4 بايتات</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تكليفات الفصل 0</div>
+                                <div class="exercise-item">
+                                    <h4>تكليف 1: فهم المترجم</h4>
+                                    <p>حمّل مترجم gcc أو clang وتأكد من كتابة أول برنامج Hello World وتشغيله بنجاح.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>تكليف 2: تجربة الترجمة اليدوية</h4>
+                                    <p>شغّل الأمر <code>gcc اسم_الملف.c -o اسم_البرنامج</code> ثم <code>./اسم_البرنامج</code> ولاحظ مراحل التنفيذ.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 0</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين اللغة المترجمة (Compiled) واللغة المفسرة (Interpreted)؟</p>
+                                    <div class="quiz-answer">الإجابة: المترجمة تحول الكود كاملاً إلى ملف تنفيذي قبل التشغيل (مثل C)، بينما المفسرة تقرأ الكود سطراً سطراً أثناء التشغيل (مثل بايثون).</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: اذكر المراحل الأربع لتنفيذ برنامج C.</p>
+                                    <div class="quiz-answer">الإجابة: 1) المعالجة المسبقة 2) الترجمة 3) التجميع 4) الربط.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 1,
+            title: 'البنية التحتية وأولى الخطوات',
+            shortTitle: 'Hello World',
+            icon: '📝',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 1</span>
+                            <h1>البنية التحتية وأولى الخطوات</h1>
+                            <p>الأدوات، برنامجك الأول، المتغيرات، والذاكرة</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🧩</span> الأدوات المطلوبة</div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>الأداة</th><th>التفصيل</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>المحرر (Editor)</td><td>VS Code — الأسهل للتصحيح والتطوير</td></tr>
+                                            <tr><td>Windows</td><td>MinGW أو WSL (يفضل WSL)</td></tr>
+                                            <tr><td>Mac/Linux</td><td>gcc أو clang — موجود مسبقاً</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p style="margin-top:10px;"><strong>أمر التنفيذ:</strong></p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">Bash</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code>gcc filename.c -o program_name
+./program_name</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">🎯</span> برنامجك الأول: Hello, World!</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"Hello, World!\\n"</span>);
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>التفسير</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>#include &lt;stdio.h&gt;</code></td><td>استيراد مكتبة الإدخال/الإخراج القياسية</td></tr>
+                                            <tr><td><code>int main(void)</code></td><td>بوابة دخول البرنامج — الحاسوب يبحث عنها للبدء</td></tr>
+                                            <tr><td><code>printf(...)</code></td><td>Print Formatted — طباعة منسقة</td></tr>
+                                            <tr><td><code>\\n</code></td><td>حرف خاص = سطر جديد (بايت واحد قيمته 10)</td></tr>
+                                            <tr><td><code>return 0</code></td><td>إشارة نجاح البرنامج</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">🧩</span> المتغيرات والذاكرة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> age = <span class="tok-number">25</span>;       <span class="tok-comment">// عدد صحيح (4 بايت)</span>
+    <span class="tok-type">float</span> pi = <span class="tok-number">3.14</span>;    <span class="tok-comment">// عدد عشري (4 بايت)</span>
+    <span class="tok-type">char</span> letter = <span class="tok-string">'A'</span>;  <span class="tok-comment">// حرف واحد (1 بايت - ASCII)</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"Age: %d\\n"</span>, age);       <span class="tok-comment">// %d مختص بـ int</span>
+    <span class="tok-func">printf</span>(<span class="tok-string">"Pi: %f\\n"</span>, pi);         <span class="tok-comment">// %f مختص بـ float</span>
+    <span class="tok-func">printf</span>(<span class="tok-string">"Letter: %c\\n"</span>, letter); <span class="tok-comment">// %c مختص بـ char</span>
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <p><strong>ماذا يحدث في الذاكرة؟</strong></p>
+                                <ol style="padding-right:20px;">
+                                    <li>حجز 4 بايتات متجاورة في الـ RAM</li>
+                                    <li>تسمية عنوان البايت الأول باسم <code>age</code></li>
+                                    <li>وضع التمثيل الثنائي للرقم 25 (وهو <code>00011001</code>)</li>
+                                </ol>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🧩</span> جملة الشرط if</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> x = <span class="tok-number">10</span>;
+    <span class="tok-type">int</span> y = <span class="tok-number">20</span>;
+
+    <span class="tok-keyword">if</span> (x > y)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"x أكبر من y\\n"</span>);
+    }
+    <span class="tok-keyword">else if</span> (x < y)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"x أصغر من y\\n"</span>);
+    }
+    <span class="tok-keyword">else</span>
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"x يساوي y\\n"</span>);
+    }
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧩</span> حلقة while</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> counter = <span class="tok-number">0</span>;
+    <span class="tok-keyword">while</span> (counter < <span class="tok-number">5</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"رقم العد هو: %d\\n"</span>, counter);
+        counter = counter + <span class="tok-number">1</span>; <span class="tok-comment">// أو counter++</span>
+    }
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>التكرار</th><th>قيمة counter</th><th>الشرط (counter < 5)</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><td>0</td><td>صحيح ← اطبع 0</td></tr>
+                                            <tr><td>2</td><td>1</td><td>صحيح ← اطبع 1</td></tr>
+                                            <tr><td>3</td><td>2</td><td>صحيح ← اطبع 2</td></tr>
+                                            <tr><td>4</td><td>3</td><td>صحيح ← اطبع 3</td></tr>
+                                            <tr><td>5</td><td>4</td><td>صحيح ← اطبع 4</td></tr>
+                                            <tr><td>6</td><td>5</td><td><strong>خطأ ← توقف</strong></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-red">📝</span> الواجب المنزلي الأول</div>
+                                <p>اكتب برنامجاً يقوم بالآتي:</p>
+                                <ol style="padding-right:20px;">
+                                    <li>يعرّف متغيرين صحيحين باسم <code>height</code> و <code>width</code></li>
+                                    <li>يحسب مساحة المستطيل (<code>height * width</code>)</li>
+                                    <li>شرط إضافي: إذا كانت المساحة > 100 → "مساحة كبيرة"، إذا كانت < 10 → "مساحة صغيرة"، وإلا → "مساحة متوسطة"</li>
+                                    <li>يستخدم حلقة <code>while</code> لطباعة المساحة 3 مرات</li>
+                                </ol>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <strong>⚠️ وصية الخبير:</strong> لا تستخدم الذكاء الاصطناعي لحل الواجب — اكتبه بيدك. أخطاء المترجم (Segmentation Fault أو syntax errors) هي معلمك الأول. اقرأ الخطأ، ترجمه، وحاول مرتين قبل أن تسأل.
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: تغيير \\n إلى \\t</div>
+                                <p>جرّب تغيير <code>\\n</code> إلى <code>\\t</code> ولاحظ الفرق:</p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-func">printf</span>(<span class="tok-string">"Hello\\tWorld!\\n"</span>); <span class="tok-comment">// مسافة تبويب بين الكلمتين</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تكليفات عملية</div>
+                                <div class="exercise-item">
+                                    <h4>تكليف 1: Hello World</h4>
+                                    <p>اكتب الكود، شغّله، ثم عدّل <code>\\n</code> إلى <code>\\t</code> وشاهد الفرق.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>تكليف 2: تغيير القيمة</h4>
+                                    <p>غيّر قيمة <code>age</code> إلى 300. هل تتوقع أن تعمل؟ جربها.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>تكليف 3: شروط متعددة</h4>
+                                    <p>غيّر قيم x و y لجعل البرنامج يطبع جميع الجمل الثلاث. أضف شرطاً: إذا كان x أكبر من y بـ 5 على الأقل، اطبع "فارق كبير".</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>تكليف 4 (تحدي): العد التنازلي</h4>
+                                    <p>غيّر حلقة while لتعد من 10 إلى 1 تنازلياً وتطبع "انطلق!" بعد الانتهاء.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 1</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين <code>\\n</code> و <code>\\t</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: <code>\\n</code> تعني سطر جديد (New Line)، بينما <code>\\t</code> تعني مسافة تبويب (Tab). كلاهما حرف واحد في الذاكرة.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: كم بايتاً يحجز <code>int age = 25;</code> في الذاكرة؟</p>
+                                    <div class="quiz-answer">الإجابة: 4 بايتات. النوع int يحجز 4 بايتات متجاورة في الـ RAM.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 2,
+            title: 'جمل الشرط if/else',
+            shortTitle: 'الشروط',
+            icon: '🔀',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 2</span>
+                            <h1>جمل الشرط (if/else)</h1>
+                            <p>الدماغ المنطقي — كيف تجعل الحاسوب يتخذ قراراته بنفسه</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚦</span> الفكرة الذهنية</div>
+                                <p>تخيل أنك تقف عند إشارة مرور:</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>إذا كان</strong> الضوء أخضر → امشِ</li>
+                                    <li><strong>وإلا إذا كان</strong> الضوء أصفر → استعد للوقوف</li>
+                                    <li><strong>وإلا</strong> (أي أنه أحمر) → قف</li>
+                                </ul>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> أول قرار برمجي</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> age = <span class="tok-number">20</span>;
+
+    <span class="tok-keyword">if</span> (age >= <span class="tok-number">18</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"أنت بالغ، يمكنك الدخول.\\n"</span>);
+    }
+    <span class="tok-keyword">else</span>
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"أنت قاصر، ممنوع الدخول.\\n"</span>);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>if (age >= 18)</code></td><td>"إذا كان الأمر كذا" — سؤال منطقي</td></tr>
+                                            <tr><td><code>>=</code></td><td>أكبر من أو يساوي</td></tr>
+                                            <tr><td><code>{ ... }</code></td><td>الخطة التي تنفذ إذا كانت الإجابة صحيحة</td></tr>
+                                            <tr><td><code>else</code></td><td>"وإلا" — المسار البديل</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ خطأ قاتل للمبتدئين:</strong> لا تضع فاصلة منقوطة بعد <code>if (age >= 18)</code>! لو وضعتها <code>if (age >= 18);</code> فكأنك تقول "إذا تحقق الشرط... لا تفعل شيئاً".
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-red">⚠️</span> الفرق بين <code>=</code> و <code>==</code></div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> x = <span class="tok-number">5</span>;
+
+<span class="tok-comment">// ❌ خطأ فادح (تخزين وليس مقارنة):</span>
+<span class="tok-keyword">if</span> (x = <span class="tok-number">10</span>)   <span class="tok-comment">// وضع 10 في x، والشرط دائماً صحيح!</span>
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"هذا لن يعمل كما تتوقع!"</span>);
+}
+
+<span class="tok-comment">// ✅ الطريقة الصحيحة (مقارنة):</span>
+<span class="tok-keyword">if</span> (x == <span class="tok-number">10</span>)  <span class="tok-comment">// هل x تساوي 10؟</span>
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"x يساوي 10 بالفعل"</span>);
+}</code></pre>
+                                </div>
+                                <div class="alert alert-tip">
+                                    <strong>💡 حيلة الخبراء الذهبية:</strong> اكتب الثابت على اليسار دائماً: <code>if (10 == x)</code>. لو نسيت علامة = وكتبت <code>if (10 = x)</code>، سيكتشف المترجم الخطأ فوراً.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">🧩</span> سلم القرارات المتعددة (else if)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> score = <span class="tok-number">85</span>;
+
+    <span class="tok-keyword">if</span> (score >= <span class="tok-number">90</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"تقديرك: ممتاز (A)\\n"</span>);
+    }
+    <span class="tok-keyword">else if</span> (score >= <span class="tok-number">80</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"تقديرك: جيد جداً (B)\\n"</span>);
+    }
+    <span class="tok-keyword">else if</span> (score >= <span class="tok-number">60</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"تقديرك: مقبول (C)\\n"</span>);
+    }
+    <span class="tok-keyword">else</span>
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"تقديرك: راسب (F)\\n"</span>);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <p><strong>كيف يفكر الحاسوب؟</strong></p>
+                                <ol style="padding-right:20px;">
+                                    <li>هل 85 >= 90؟ لا → يكمل</li>
+                                    <li>هل 85 >= 80؟ <strong>نعم</strong> → ينفذ الجملة، ثم يهرب من بقية الشروط</li>
+                                </ol>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧮</span> علامات المقارنة (جدول الحفظ)</div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العلامة</th><th>المعنى</th><th>مثال</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>></code></td><td>أكبر من</td><td><code>if (x > 5)</code></td></tr>
+                                            <tr><td><code><</code></td><td>أصغر من</td><td><code>if (x < 5)</code></td></tr>
+                                            <tr><td><code>>=</code></td><td>أكبر من أو يساوي</td><td><code>if (x >= 5)</code></td></tr>
+                                            <tr><td><code><=</code></td><td>أصغر من أو يساوي</td><td><code>if (x <= 5)</code></td></tr>
+                                            <tr><td><code>==</code></td><td>يساوي (مقارنة)</td><td><code>if (x == 5)</code></td></tr>
+                                            <tr><td><code>!=</code></td><td>لا يساوي</td><td><code>if (x != 5)</code></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🖥️</span> تطبيق عملي: مستشار درجة الحرارة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> temp;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"أدخل درجة الحرارة (بالسيليزيوس): "</span>);
+    <span class="tok-func">scanf</span>(<span class="tok-string">"%d"</span>, &temp);
+
+    <span class="tok-keyword">if</span> (temp >= <span class="tok-number">40</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"الجو حار جداً! اشرب ماء كثيراً.\\n"</span>);
+    }
+    <span class="tok-keyword">else if</span> (temp >= <span class="tok-number">30</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"الجو دافئ، أخرج للتنزه.\\n"</span>);
+    }
+    <span class="tok-keyword">else if</span> (temp >= <span class="tok-number">15</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"الجو معتدل، أرتدي سترة خفيفة.\\n"</span>);
+    }
+    <span class="tok-keyword">else</span>
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"الجو بارد! ارتدِ معطفاً ثقيلاً.\\n"</span>);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: العبقرية في ترتيب الشروط</div>
+                                <p>عندما يدخل المستخدم 35، الشرط الأول (>=40) خطأ، لكن الثاني (>=30) صحيح. نحن لم نكتب <code>(temp >= 30 && temp < 40)</code> لأن ترتيب else if يضمن أن القيم الأكبر تم استبعادها سابقاً.</p>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: السنة الكبيسة</h4>
+                                    <p>اكتب برنامجاً يطلب إدخال سنة، ويطبع "سنة كبيسة" إذا كانت قابلة للقسمة على 4.</p>
+                                    <p style="margin-top:4px;color:var(--primary);font-size:0.85rem;">💡 تلميح: استخدم <code>year % 4 == 0</code></p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: المقارنة بين رقمين</h4>
+                                    <p>اكتب برنامجاً يطلب رقمين ويطبع أيهما أكبر، أو "الرقمين متساويان".</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 2</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين <code>if (x = 10)</code> و <code>if (x == 10)</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: الأول يخزن 10 في x (تخزين) والشرط دائماً صحيح. الثاني يقارن (هل x تساوي 10؟).</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: في برنامج درجة الحرارة، إذا أدخلت 25، كم مرة سيتحقق الحاسوب من الشرط؟</p>
+                                    <div class="quiz-answer">الإجابة: 3 مرات. سيتحقق من >=40 (خطأ)، ثم >=30 (خطأ)، ثم >=15 (صحيح) فينفذه ويتوقف.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 3,
+            title: 'الحلقات التكرارية',
+            shortTitle: 'الحلقات',
+            icon: '🔄',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 3</span>
+                            <h1>الحلقات التكرارية (Loops)</h1>
+                            <p>آلة التكرار التي لا تمل — while, for, do-while</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🔄</span> الفكرة الذهنية</div>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>حلقة while:</strong> مثل مغسلة السيارات الأوتوماتيكية — "طالما هناك سيارة تنتظر، اغسلها"</li>
+                                    <li><strong>حلقة for:</strong> مثل العد التنازلي للصواريخ — أنت تعرف عدد التكرارات بالضبط</li>
+                                </ul>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> حلقة while</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> counter = <span class="tok-number">0</span>;
+
+    <span class="tok-keyword">while</span> (counter < <span class="tok-number">5</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"رقم التكرار هو: %d\\n"</span>, counter);
+        counter = counter + <span class="tok-number">1</span>;  <span class="tok-comment">// ارفع العداد — مهم جداً!</span>
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>while (counter < 5)</code></td><td>"طالما أن العداد أقل من 5، استمر"</td></tr>
+                                            <tr><td><code>counter = counter + 1</code></td><td>السر الأعظم — زيادة العداد كل تكرار</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ تحذير:</strong> إذا نسيت <code>counter = counter + 1</code>، ستبقى القيمة 0، والشرط <code>0 < 5</code> صحيح دائماً → <strong>حلقة لا نهائية!</strong> اضغط <strong>Ctrl + C</strong> للخروج.
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>التكرار</th><th>counter</th><th>الشرط</th><th>النتيجة</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><td>0</td><td>0 < 5 ✓</td><td>اطبع 0، counter = 1</td></tr>
+                                            <tr><td>2</td><td>1</td><td>1 < 5 ✓</td><td>اطبع 1، counter = 2</td></tr>
+                                            <tr><td>3</td><td>2</td><td>2 < 5 ✓</td><td>اطبع 2، counter = 3</td></tr>
+                                            <tr><td>4</td><td>3</td><td>3 < 5 ✓</td><td>اطبع 3، counter = 4</td></tr>
+                                            <tr><td>5</td><td>4</td><td>4 < 5 ✓</td><td>اطبع 4، counter = 5</td></tr>
+                                            <tr><td>6</td><td>5</td><td>5 < 5 ✗</td><td><strong>توقف</strong></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">📦</span> حلقة for</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-comment">// for (بداية; شرط الاستمرار; تحديث كل مرة)</span>
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">5</span>; i = i + <span class="tok-number">1</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"قيمة i هي: %d\\n"</span>, i);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>الجزء</th><th>التفسير</th><th>متى ينفذ</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>int i = 0</code></td><td>البداية</td><td>مرة واحدة فقط في البداية</td></tr>
+                                            <tr><td><code>i < 5</code></td><td>شرط الاستمرار</td><td>قبل كل تكرار</td></tr>
+                                            <tr><td><code>i = i + 1</code></td><td>التحديث</td><td>في نهاية كل تكرار</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="key-point">
+                                    <strong>⭐ اختصار المحترفين:</strong> <code>i++</code> تعني <code>i = i + 1</code>، و <code>i--</code> تعني <code>i = i - 1</code>.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">📦</span> حلقة do-while</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> number;
+
+    <span class="tok-keyword">do</span>
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"أدخل رقماً موجباً (الصفر يوقف البرنامج): "</span>);
+        <span class="tok-func">scanf</span>(<span class="tok-string">"%d"</span>, &number);
+        <span class="tok-func">printf</span>(<span class="tok-string">"أنت أدخلت: %d\\n"</span>, number);
+    } <span class="tok-keyword">while</span> (number > <span class="tok-number">0</span>);
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"انتهى البرنامج.\\n"</span>);
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>النوع</th><th>متى يتحقق من الشرط؟</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>while</code></td><td><strong>قبل</strong> تنفيذ الكود</td></tr>
+                                            <tr><td><code>do-while</code></td><td><strong>بعد</strong> تنفيذ الكود (مرة واحدة على الأقل مضمونة)</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧩</span> تطبيق عملي: آلة جمع المشتريات</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> num;
+    <span class="tok-type">int</span> total = <span class="tok-number">0</span>;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"أدخل أرقاماً لتجمعها (أدخل -1 للإنهاء):\\n"</span>);
+
+    <span class="tok-keyword">while</span> (num != -<span class="tok-number">1</span>)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"أدخل رقماً: "</span>);
+        <span class="tok-func">scanf</span>(<span class="tok-string">"%d"</span>, &num);
+
+        <span class="tok-keyword">if</span> (num != -<span class="tok-number">1</span>)
+        {
+            total = total + num;
+        }
+    }
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"المجموع الكلي هو: %d\\n"</span>, total);
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-tip">
+                                    <strong>💡 مفهوم Sentinel Value:</strong> الرقم -1 ليس جزءاً من المجموع، بل هو إشارة توقف.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: العد التنازلي</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">10</span>; i >= <span class="tok-number">1</span>; i--)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"%d\\n"</span>, i);
+}
+<span class="tok-func">printf</span>(<span class="tok-string">"انطلق!\\n"</span>);</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: العد التنازلي</h4>
+                                    <p>اطبع الأرقام من 10 إلى 1 تنازلياً، ثم "انطلق!"</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: جدول الضرب الذكي</h4>
+                                    <p>اكتب برنامجاً يطلب رقماً ويطبع جدول ضربه من 1 إلى 12.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: المتوسط الحسابي (تحدي)</h4>
+                                    <p>اكتب برنامجاً يطلب 5 أرقام (استخدم حلقة for) ويحسب متوسطهم.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 3</div>
+                                <div class="quiz-question">
+                                    <p>س1: ماذا يحدث إذا كتبت <code>while (1)</code> بدون break أو تغيير للشرط داخله؟</p>
+                                    <div class="quiz-answer">الإجابة: حلقة لا نهائية — سيعلق البرنامج. اضغط Ctrl + C لإيقافه.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: في <code>for (int i = 0; i < 3; i++)</code>، كم مرة تُنفذ الجملة الداخلية؟</p>
+                                    <div class="quiz-answer">الإجابة: 3 مرات — i تساوي 0، 1، 2. عندما تصبح 3، يتوقف الشرط.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 4,
+            title: 'المصفوفات أحادية البعد',
+            shortTitle: 'المصفوفات 1D',
+            icon: '📦',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 4</span>
+                            <h1>المصفوفات أحادية البعد (1D Arrays)</h1>
+                            <p>الرف السحري متعدد الأدراج — كيف تخزن 1000 رقم بدون 1000 متغير</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">📦</span> الفكرة الذهنية</div>
+                                <p>تخيل مكتبة تحتاج لحفظ 5 كتب:</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>الطريقة البدائية:</strong> 5 رفوف منفصلة — <code>book1</code>, <code>book2</code>, <code>book3</code>...</li>
+                                    <li><strong>الطريقة العبقرية:</strong> رف واحد طويل مقسم إلى 5 خانات متجاورة</li>
+                                </ul>
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ القاعدة الذهبية:</strong> في البرمجة، العدّ يبدأ من <strong>صفر</strong>، وليس من واحد! الخانة الأولى = <code>[0]</code>، الخانة الخامسة = <code>[4]</code>.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> تعريف المصفوفة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-comment">// أحضر رفاً يتسع لـ 5 أعداد صحيحة</span>
+    <span class="tok-type">int</span> grades[<span class="tok-number">5</span>];
+
+    <span class="tok-comment">// ضع قيماً في كل خانة</span>
+    grades[<span class="tok-number">0</span>] = <span class="tok-number">95</span>;   <span class="tok-comment">// الخانة الأولى</span>
+    grades[<span class="tok-number">1</span>] = <span class="tok-number">80</span>;   <span class="tok-comment">// الخانة الثانية</span>
+    grades[<span class="tok-number">2</span>] = <span class="tok-number">70</span>;   <span class="tok-comment">// الخانة الثالثة</span>
+    grades[<span class="tok-number">3</span>] = <span class="tok-number">88</span>;   <span class="tok-comment">// الخانة الرابعة</span>
+    grades[<span class="tok-number">4</span>] = <span class="tok-number">92</span>;   <span class="tok-comment">// الخانة الخامسة (آخر خانة هي 4!)</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"درجة الطالب الأول: %d\\n"</span>, grades[<span class="tok-number">0</span>]);
+    <span class="tok-func">printf</span>(<span class="tok-string">"درجة الطالب الثالث: %d\\n"</span>, grades[<span class="tok-number">2</span>]);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-warning">
+                                    <strong>⚠️ تحذير المبتدئين:</strong> إذا حاولت الوصول إلى <code>grades[5]</code>، فأنت تفتح صندوقاً غير موجود → <strong>Segmentation Fault!</strong> تذكر: إذا كان الحجم 5، فأقصى مؤشر هو 4.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">🎯</span> التعريف مع القيم مباشرة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> grades[<span class="tok-number">5</span>] = {<span class="tok-number">95</span>, <span class="tok-number">80</span>, <span class="tok-number">70</span>, <span class="tok-number">88</span>, <span class="tok-number">92</span>};
+
+    <span class="tok-comment">// أو يمكنك حذف الرقم 5 — المترجم يعد القيم بنفسه:</span>
+    <span class="tok-type">int</span> lucky_numbers[] = {<span class="tok-number">7</span>, <span class="tok-number">14</span>, <span class="tok-number">21</span>, <span class="tok-number">42</span>};
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"أول رقم محظوظ: %d\\n"</span>, lucky_numbers[<span class="tok-number">0</span>]);
+    <span class="tok-func">printf</span>(<span class="tok-string">"آخر رقم محظوظ: %d\\n"</span>, lucky_numbers[<span class="tok-number">3</span>]);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🚀</span> المصفوفات + الحلقات = قوة خارقة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> grades[<span class="tok-number">5</span>] = {<span class="tok-number">95</span>, <span class="tok-number">80</span>, <span class="tok-number">70</span>, <span class="tok-number">88</span>, <span class="tok-number">92</span>};
+
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">5</span>; i++)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"درجة الطالب رقم %d هي: %d\\n"</span>, i + <span class="tok-number">1</span>, grades[i]);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>i</th><th>grades[i]</th><th>الطباعة</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>0</td><td>grades[0] = 95</td><td>طالب 1: 95</td></tr>
+                                            <tr><td>1</td><td>grades[1] = 80</td><td>طالب 2: 80</td></tr>
+                                            <tr><td>2</td><td>grades[2] = 70</td><td>طالب 3: 70</td></tr>
+                                            <tr><td>3</td><td>grades[3] = 88</td><td>طالب 4: 88</td></tr>
+                                            <tr><td>4</td><td>grades[4] = 92</td><td>طالب 5: 92</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧮</span> تطبيق عملي: حساب مجموع درجات الفصل</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> grades[<span class="tok-number">5</span>];
+    <span class="tok-type">int</span> sum = <span class="tok-number">0</span>;
+    <span class="tok-type">double</span> average;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"أدخل درجات 5 طلاب:\\n"</span>);
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">5</span>; i++)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"درجة الطالب %d: "</span>, i + <span class="tok-number">1</span>);
+        <span class="tok-func">scanf</span>(<span class="tok-string">"%d"</span>, &grades[i]);
+    }
+
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">5</span>; i++)
+    {
+        sum = sum + grades[i];
+    }
+
+    average = sum / <span class="tok-number">5.0</span>;  <span class="tok-comment">// نقسم على 5.0 للحصول على عدد عشري</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"\\nالمجموع الكلي: %d\\n"</span>, sum);
+    <span class="tok-func">printf</span>(<span class="tok-string">"المتوسط الحسابي: %.2f\\n"</span>, average);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🔤</span> النصوص (Strings) — مصفوفة من الأحرف</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-comment">// الطريقة اليدوية:</span>
+    <span class="tok-type">char</span> name[<span class="tok-number">6</span>] = {<span class="tok-string">'A'</span>, <span class="tok-string">'h'</span>, <span class="tok-string">'m'</span>, <span class="tok-string">'e'</span>, <span class="tok-string">'d'</span>, <span class="tok-string">'\\0'</span>};
+
+    <span class="tok-comment">// الطريقة الأسهل:</span>
+    <span class="tok-type">char</span> country[] = <span class="tok-string">"Egypt"</span>;  <span class="tok-comment">// المترجم يضيف \\0 تلقائياً</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"الاسم: %s\\n"</span>, name);
+    <span class="tok-func">printf</span>(<span class="tok-string">"الدولة: %s\\n"</span>, country);
+
+    <span class="tok-comment">// الوصول لحرف معين:</span>
+    <span class="tok-func">printf</span>(<span class="tok-string">"الحرف الثاني: %c\\n"</span>, country[<span class="tok-number">1</span>]); <span class="tok-comment">// يطبع 'g'</span>
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-info">
+                                    <strong>💡 القاعدة الذهنية للنصوص:</strong> عندما تكتب <code>char name[] = "Ahmed";</code>، الطول الفعلي = 5 أحرف + 1 (للحرف <code>\\0</code>) = <strong>6 بايتات</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: الوصول للعناصر</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> nums[<span class="tok-number">3</span>] = {<span class="tok-number">10</span>, <span class="tok-number">20</span>, <span class="tok-number">30</span>};
+<span class="tok-func">printf</span>(<span class="tok-string">"%d\\n"</span>, nums[<span class="tok-number">0</span>]);  <span class="tok-comment">// 10</span>
+<span class="tok-func">printf</span>(<span class="tok-string">"%d\\n"</span>, nums[<span class="tok-number">1</span>]);  <span class="tok-comment">// 20</span>
+<span class="tok-func">printf</span>(<span class="tok-string">"%d\\n"</span>, nums[<span class="tok-number">2</span>]);  <span class="tok-comment">// 30</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: البحث عن الأكبر</h4>
+                                    <p>اكتب برنامجاً يجد أكبر رقم في مصفوفة <code>[5, 12, 3, 19, 7]</code>.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: عكس المصفوفة</h4>
+                                    <p>اطلب 5 أرقام من المستخدم واطبعها بترتيب عكسي.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: عدد حروف الاسم</h4>
+                                    <p>اطلب اسم المستخدم واحسب عدد حروفه (حتى تصل إلى <code>\\0</code>).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 4</div>
+                                <div class="quiz-question">
+                                    <p>س1: إذا كتبت <code>int nums[3] = {10, 20, 30};</code>، ماذا يحدث عند <code>nums[3]</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: خطأ فادح — الخانات هي 0 و 1 و 2 فقط. الرقم 3 خارج الحدود → Segmentation Fault.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: لحلقة تطبع مصفوفة حجمها 10، اكتب الشرط الصحيح.</p>
+                                    <div class="quiz-answer">الإجابة: <code>for (int i = 0; i < 10; i++)</code> — تذكر <code>i < 10</code> وليس <code>i <= 10</code>.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 5,
+            title: 'الدوال Functions',
+            shortTitle: 'الدوال',
+            icon: '⚙️',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 5</span>
+                            <h1>الدوال (Functions)</h1>
+                            <p>آلاتك الصغيرة السحرية — كيف تبتكر أوامر برمجية خاصة بك</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚀</span> الفكرة الذهنية</div>
+                                <p>تخيل مصنع عصير:</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>المُدخلات (Parameters):</strong> برتقال، سكر، ماء</li>
+                                    <li><strong>جسم الدالة (Body):</strong> العصر والخلط</li>
+                                    <li><strong>القيمة المُرجعة (Return Value):</strong> العصير الجاهز</li>
+                                </ul>
+                                <p>الفائدة العظيمة: بمجرد أن تبني الآلة، يمكنك استخدامها آلاف المرات دون إعادة كتابة الكود.</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> تشريح الدالة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">sum</span>(<span class="tok-type">int</span> x, <span class="tok-type">int</span> y)
+{
+    <span class="tok-type">int</span> result;
+    result = x + y;
+    <span class="tok-keyword">return</span> result;
+}
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> a = <span class="tok-number">5</span>;
+    <span class="tok-type">int</span> b = <span class="tok-number">3</span>;
+    <span class="tok-type">int</span> answer;
+
+    answer = <span class="tok-func">sum</span>(a, b);
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"ناتج الجمع هو: %d\\n"</span>, answer);
+    <span class="tok-func">printf</span>(<span class="tok-string">"ناتج 10 + 20 = %d\\n"</span>, <span class="tok-func">sum</span>(<span class="tok-number">10</span>, <span class="tok-number">20</span>));
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>int</code> (الأولى)</td><td>وعد الآلة: "سأعطيك عدداً صحيحاً"</td></tr>
+                                            <tr><td><code>sum</code></td><td>اسم الآلة</td></tr>
+                                            <tr><td><code>(int x, int y)</code></td><td>فوهة إدخال المواد الخام</td></tr>
+                                            <tr><td><code>{ ... }</code></td><td>جسم الآلة</td></tr>
+                                            <tr><td><code>return result;</code></td><td>فوهة إخراج العصير — تنهي عمل الدالة فوراً</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">🧩</span> الدوال التي لا تُرجع شيئاً (void)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">void</span> <span class="tok-func">print_line</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"************************\\n"</span>);
+}
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"بداية البرنامج:\\n"</span>);
+    <span class="tok-func">print_line</span>();
+    <span class="tok-func">printf</span>(<span class="tok-string">"منتصف البرنامج.\\n"</span>);
+    <span class="tok-func">print_line</span>();
+    <span class="tok-func">printf</span>(<span class="tok-string">"نهاية البرنامج.\\n"</span>);
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🧩</span> تمرير القيم (Pass by Value)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">void</span> <span class="tok-func">try_to_change</span>(<span class="tok-type">int</span> num)
+{
+    num = <span class="tok-number">100</span>;
+    <span class="tok-func">printf</span>(<span class="tok-string">"داخل الدالة: num = %d\\n"</span>, num);
+}
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> original = <span class="tok-number">5</span>;
+    <span class="tok-func">printf</span>(<span class="tok-string">"قبل الاستدعاء: original = %d\\n"</span>, original);
+
+    <span class="tok-func">try_to_change</span>(original);
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"بعد الاستدعاء: original = %d\\n"</span>, original); <span class="tok-comment">// ستطبع 5، وليس 100!</span>
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-warning">
+                                    <strong>⚠️ الخلاصة الذهبية:</strong> الدوال تأخذ <strong>نسخة</strong> من القيمة، وتعمل عليها، وتترك الأصل كما هو.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">📂</span> النماذج الأولية (Prototypes)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-comment">// النموذج الأولي (الوعد)</span>
+<span class="tok-type">int</span> <span class="tok-func">sum</span>(<span class="tok-type">int</span> x, <span class="tok-type">int</span> y);
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"10 + 20 = %d\\n"</span>, <span class="tok-func">sum</span>(<span class="tok-number">10</span>, <span class="tok-number">20</span>));
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}
+
+<span class="tok-comment">// التعريف الفعلي</span>
+<span class="tok-type">int</span> <span class="tok-func">sum</span>(<span class="tok-type">int</span> x, <span class="tok-type">int</span> y)
+{
+    <span class="tok-keyword">return</span> x + y;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-tip">
+                                    <strong>💡 الفائدة:</strong> يمكنك كتابة <code>main</code> أولاً والدوال بعدها. هذا هو الأسلوب الاحترافي.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🛠️</span> تطبيق عملي: آلة حاسبة بالدوال</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">add</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b);
+<span class="tok-type">int</span> <span class="tok-func">subtract</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b);
+<span class="tok-type">int</span> <span class="tok-func">multiply</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b);
+<span class="tok-type">double</span> <span class="tok-func">divide</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b);
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> x, y;
+    <span class="tok-func">printf</span>(<span class="tok-string">"أدخل رقمين: "</span>);
+    <span class="tok-func">scanf</span>(<span class="tok-string">"%d %d"</span>, &x, &y);
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"الجمع: %d\\n"</span>, <span class="tok-func">add</span>(x, y));
+    <span class="tok-func">printf</span>(<span class="tok-string">"الطرح: %d\\n"</span>, <span class="tok-func">subtract</span>(x, y));
+    <span class="tok-func">printf</span>(<span class="tok-string">"الضرب: %d\\n"</span>, <span class="tok-func">multiply</span>(x, y));
+    <span class="tok-func">printf</span>(<span class="tok-string">"القسمة: %.2f\\n"</span>, <span class="tok-func">divide</span>(x, y));
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}
+
+<span class="tok-type">int</span> <span class="tok-func">add</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b) { <span class="tok-keyword">return</span> a + b; }
+<span class="tok-type">int</span> <span class="tok-func">subtract</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b) { <span class="tok-keyword">return</span> a - b; }
+<span class="tok-type">int</span> <span class="tok-func">multiply</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b) { <span class="tok-keyword">return</span> a * b; }
+
+<span class="tok-type">double</span> <span class="tok-func">divide</span>(<span class="tok-type">int</span> a, <span class="tok-type">int</span> b)
+{
+    <span class="tok-keyword">if</span> (b == <span class="tok-number">0</span>) {
+        <span class="tok-func">printf</span>(<span class="tok-string">"خطأ: لا يمكن القسمة على صفر!\\n"</span>);
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+    }
+    <span class="tok-keyword">return</span> (<span class="tok-type">double</span>)a / b;
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: دالة بسيطة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> <span class="tok-func">square</span>(<span class="tok-type">int</span> n) {
+    <span class="tok-keyword">return</span> n * n;
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: دالة التحويل</h4>
+                                    <p>اكتب دالة <code>celsius_to_fahrenheit</code> تأخذ درجة حرارة وترجعها بالفهرنهايت: <code>F = C * 1.8 + 32</code></p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: دالة البحث عن الأكبر</h4>
+                                    <p>اكتب دالة <code>max_of_three</code> تأخذ 3 أعداد وترجع أكبرهم.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: الطباعة الزخرفية</h4>
+                                    <p>اكتب دالة <code>print_box</code> تطبع مربعاً من النجوم بحجم معين.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 5</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين <code>int sum(int x, int y)</code> و <code>void sum(int x, int y)</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: الأولى تعد بإرجاع رقم، والثانية لا تعد بإرجاع أي شيء — فقط تنفذ أوامرها.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: إذا استدعيت <code>void test(int n) { n = 50; }</code> بـ <code>int my_var = 10; test(my_var);</code>، كم تصبح <code>my_var</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: تبقى 10 — الدالة تعمل على نسخة وليس الأصل.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 6,
+            title: 'المؤشرات Pointers',
+            shortTitle: 'المؤشرات',
+            icon: '🎯',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 6</span>
+                            <h1>المؤشرات (Pointers)</h1>
+                            <p>كشف السر الأعمق للحاسوب — عنوان الذاكرة والتحكم المباشر</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚀</span> الفكرة الذهنية</div>
+                                <p>تخيل أن الـ RAM هي مدينة ضخمة، وكل بيت له رقم شارع (عنوان):</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>المتغير العادي:</strong> ساكن في البيت — تعرف اسمه لكن لا تعرف عنوانه</li>
+                                    <li><strong>المؤشر (Pointer):</strong> محقق يحمل عنوان البيت — يذهب بنفسه ويقرأ أو يغير</li>
+                                </ul>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> رؤية عنوان المتغير</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> age = <span class="tok-number">25</span>;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"قيمة age هي: %d\\n"</span>, age);
+    <span class="tok-func">printf</span>(<span class="tok-string">"عنوان age في الذاكرة هو: %p\\n"</span>, &age);  <span class="tok-comment">// %p للعناوين</span>
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-info">
+                                    <strong>💡 التفسير:</strong> <code>&age</code> تُقرأ "عنوان age". ستطبع رقماً طويلاً مثل <code>0x7ffc8a2b3a4c</code>.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">📦</span> تخزين العنوان في مؤشر</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> age = <span class="tok-number">25</span>;
+    <span class="tok-type">int</span> *ptr_to_age;   <span class="tok-comment">// * تعني "هذا متغير يخزن عنواناً"</span>
+
+    ptr_to_age = &age;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"قيمة age: %d\\n"</span>, age);
+    <span class="tok-func">printf</span>(<span class="tok-string">"عنوان age: %p\\n"</span>, ptr_to_age);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>int</code></td><td>البيت الذي سأشير إليه يحتوي على عدد صحيح</td></tr>
+                                            <tr><td><code>*</code></td><td>هذا مؤشر — يحمل عنواناً</td></tr>
+                                            <tr><td><code>ptr_to_age</code></td><td>اسم المؤشر</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">📦</span> تفريغ المحتويات (النجمة *)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> age = <span class="tok-number">25</span>;
+    <span class="tok-type">int</span> *ptr = &age;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"القيمة: %d\\n"</span>, *ptr);  <span class="tok-comment">// اذهب للعنوان واقرأ ما فيه</span>
+
+    *ptr = <span class="tok-number">30</span>;  <span class="tok-comment">// غيّر قيمة age من بعيد!</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"قيمة age بعد التغيير: %d\\n"</span>, age);  <span class="tok-comment">// ستطبع 30!</span>
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>التعبير</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>ptr</code></td><td>العنوان (رقم الشارع)</td></tr>
+                                            <tr><td><code>*ptr</code></td><td>المحتويات (ما بداخل البيت)</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧩</span> التطبيق القاتل: تبديل قيمتين</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">void</span> <span class="tok-func">swap</span>(<span class="tok-type">int</span> *a, <span class="tok-type">int</span> *b)
+{
+    <span class="tok-type">int</span> temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> x = <span class="tok-number">5</span>;
+    <span class="tok-type">int</span> y = <span class="tok-number">10</span>;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"قبل التبديل: x = %d, y = %d\\n"</span>, x, y);
+
+    <span class="tok-func">swap</span>(&x, &y);  <span class="tok-comment">// نمرر العناوين!</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"بعد التبديل: x = %d, y = %d\\n"</span>, x, y);  <span class="tok-comment">// x = 10, y = 5</span>
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-success">
+                                    <strong>✨ هذه هي قوة المؤشرات:</strong> تغيير المتغيرات الأصلية من داخل الدوال — مستحيل بدونها!
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🔗</span> المؤشرات والمصفوفات</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> numbers[<span class="tok-number">3</span>] = {<span class="tok-number">10</span>, <span class="tok-number">20</span>, <span class="tok-number">30</span>};
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"عنوان أول عنصر: %p\\n"</span>, &numbers[<span class="tok-number">0</span>]);
+    <span class="tok-func">printf</span>(<span class="tok-string">"قيمة numbers نفسها: %p\\n"</span>, numbers);  <span class="tok-comment">// نفس الرقم!</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"العنصر الأول: %d\\n"</span>, *numbers);          <span class="tok-comment">// 10</span>
+    <span class="tok-func">printf</span>(<span class="tok-string">"العنصر الثاني: %d\\n"</span>, *(numbers + <span class="tok-number">1</span>));  <span class="tok-comment">// 20</span>
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-tip">
+                                    <strong>💡 الحقيقة الصادمة:</strong> اسم المصفوفة هو مؤشر لعنصرها الأول!
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: حساب عدد العناوين</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> nums[<span class="tok-number">3</span>] = {<span class="tok-number">10</span>, <span class="tok-number">20</span>, <span class="tok-number">30</span>};
+<span class="tok-comment">// nums يعادل &nums[0]</span>
+<span class="tok-comment">// *(nums + 2) يعادل nums[2]</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: تغيير القيمة عن بعد</h4>
+                                    <p>عرّف <code>int score = 50;</code> ومؤشراً يشير إليه. زد <code>score</code> بمقدار 10 باستخدام المؤشر فقط.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: دالة المضاعفة</h4>
+                                    <p>اكتب <code>double_value</code> تأخذ مؤشراً وتضاعف قيمته.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: الجمع باستخدام المؤشرات</h4>
+                                    <p>اكتب <code>add_and_store</code> تأخذ ثلاثة مؤشرات وتضع الناتج في الثالث.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 6</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين <code>ptr</code> و <code>*ptr</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: <code>ptr</code> هو العنوان نفسه، و <code>*ptr</code> هو القيمة المخزنة في ذلك العنوان.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: لماذا نمرر <code>&x</code> و <code>&y</code> في <code>swap</code> بدلاً من <code>x</code> و <code>y</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: لأن الدالة تنتظر عنوانين. لو أرسلنا القيم، ستتبدل النسخ الداخلية فقط ولا تتغير الأصل.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 7,
+            title: 'الذاكرة الديناميكية',
+            shortTitle: 'malloc',
+            icon: '🏗️',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 7</span>
+                            <h1>الذاكرة الديناميكية (malloc)</h1>
+                            <p>بناء الغرف أثناء الطيران — إدارة الذاكرة في وقت التشغيل</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚀</span> الفكرة الذهنية</div>
+                                <p>تخيل أنك تدير فندقاً (ذاكرة الحاسوب):</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>المصفوفات الثابتة:</strong> تحجز 5 غرف قبل وصول الضيوف — إهدار إذا جاء واحد، وانهيار إذا جاء ستة</li>
+                                    <li><strong>الذاكرة الديناميكية (malloc):</strong> تقول لموظف الاستقبال "أعطني غرفاً بعدد الضيوف بالضبط"</li>
+                                </ul>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> استدعاء النجار (دالة malloc)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+<span class="tok-preprocessor">#include &lt;stdlib.h&gt;</span>   <span class="tok-comment">// تحتوي على malloc و free</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-comment">// طلب حجز 4 بايتات (حجم int)</span>
+    <span class="tok-type">int</span> *ptr = (<span class="tok-type">int</span>*) <span class="tok-func">malloc</span>(<span class="tok-keyword">sizeof</span>(<span class="tok-type">int</span>));
+
+    <span class="tok-comment">// وضع قيمة في المكان الجديد</span>
+    *ptr = <span class="tok-number">42</span>;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"القيمة المخزنة: %d\\n"</span>, *ptr);
+    <span class="tok-func">printf</span>(<span class="tok-string">"عنوان الذاكرة: %p\\n"</span>, ptr);
+
+    <span class="tok-comment">// مهم جداً: حرّر الذاكرة!</span>
+    <span class="tok-func">free</span>(ptr);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>malloc(sizeof(int))</code></td><td>اطلب من النظام حجز 4 بايتات</td></tr>
+                                            <tr><td><code>(int*)</code></td><td>Casting — تحويل العنوان لنوع <code>int*</code></td></tr>
+                                            <tr><td><code>*ptr = 42</code></td><td>وضع القيمة في المكان الجديد</td></tr>
+                                            <tr><td><code>free(ptr)</code></td><td>تحرير الذاكرة — إخبار النظام بأننا انتهينا</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ تسريب الذاكرة (Memory Leak):</strong> إذا نسيت <code>free</code>، ستبقى الذاكرة محتجزة حتى إغلاق البرنامج. كررها 1000 مرة وسيتعطل الجهاز!
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">📦</span> مصفوفة بحجم متغير</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+<span class="tok-preprocessor">#include &lt;stdlib.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> n;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"كم عدد الأرقام؟ "</span>);
+    <span class="tok-func">scanf</span>(<span class="tok-string">"%d"</span>, &n);
+
+    <span class="tok-comment">// حجز (n * 4) بايتات</span>
+    <span class="tok-type">int</span> *arr = (<span class="tok-type">int</span>*) <span class="tok-func">malloc</span>(n * <span class="tok-keyword">sizeof</span>(<span class="tok-type">int</span>));
+
+    <span class="tok-keyword">if</span> (arr == NULL)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"فشل حجز الذاكرة!\\n"</span>);
+        <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+    }
+
+    <span class="tok-comment">// التعامل مع arr كمصفوفة عادية!</span>
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < n; i++)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"أدخل الرقم %d: "</span>, i + <span class="tok-number">1</span>);
+        <span class="tok-func">scanf</span>(<span class="tok-string">"%d"</span>, &arr[i]);
+    }
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"\\nالأرقام:\\n"</span>);
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < n; i++)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"%d "</span>, arr[i]);
+    }
+
+    <span class="tok-func">free</span>(arr);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🧩</span> calloc — ابن عم malloc النظيف</div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>الدالة</th><th>الفرق</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>malloc</code></td><td>تحجز الذاكرة وتتركها "متسخة" (قيم عشوائية)</td></tr>
+                                            <tr><td><code>calloc</code></td><td>تحجز الذاكرة وتمسحها إلى أصفار</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> *arr = (<span class="tok-type">int</span>*) <span class="tok-func">calloc</span>(n, <span class="tok-keyword">sizeof</span>(<span class="tok-type">int</span>));
+<span class="tok-comment">// كل القيم الآن 0 تلقائياً</span></code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧩</span> realloc — تغيير الحجم</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+<span class="tok-preprocessor">#include &lt;stdlib.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> *arr = (<span class="tok-type">int</span>*) <span class="tok-func">malloc</span>(<span class="tok-number">3</span> * <span class="tok-keyword">sizeof</span>(<span class="tok-type">int</span>));
+    arr[<span class="tok-number">0</span>] = <span class="tok-number">1</span>; arr[<span class="tok-number">1</span>] = <span class="tok-number">2</span>; arr[<span class="tok-number">2</span>] = <span class="tok-number">3</span>;
+
+    <span class="tok-comment">// تكبير المساحة إلى 5 عناصر</span>
+    <span class="tok-type">int</span> *new_arr = (<span class="tok-type">int</span>*) <span class="tok-func">realloc</span>(arr, <span class="tok-number">5</span> * <span class="tok-keyword">sizeof</span>(<span class="tok-type">int</span>));
+
+    <span class="tok-keyword">if</span> (new_arr != NULL)
+    {
+        arr = new_arr;
+        arr[<span class="tok-number">3</span>] = <span class="tok-number">4</span>;
+        arr[<span class="tok-number">4</span>] = <span class="tok-number">5</span>;
+        <span class="tok-func">printf</span>(<span class="tok-string">"آخر عنصر: %d\\n"</span>, arr[<span class="tok-number">4</span>]);
+        <span class="tok-func">free</span>(arr);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="alert alert-warning">
+                                    <strong>⚠️ تحذير:</strong> <code>realloc</code> قد تنقل المحتويات إلى مكان جديد في الذاكرة. دائماً خزن الناتج في مؤشر جديد ثم افحصه.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: تتبع الذاكرة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> *p = (<span class="tok-type">int</span>*) <span class="tok-func">malloc</span>(<span class="tok-keyword">sizeof</span>(<span class="tok-type">int</span>)); <span class="tok-comment">// حجز</span>
+*p = <span class="tok-number">10</span>;                                    <span class="tok-comment">// تخزين</span>
+<span class="tok-func">printf</span>(<span class="tok-string">"%d\\n"</span>, *p);                        <span class="tok-comment">// قراءة</span>
+<span class="tok-func">free</span>(p);                                    <span class="tok-comment">// تحرير</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: جمع الأرقام الديناميكي</h4>
+                                    <p>اطلب عدد الأرقام ثم اجمعها باستخدام malloc. لا تنسَ free!</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: توسيع المصفوفة</h4>
+                                    <p>ابدأ بمساحة لـ 2 أعداد، وضاعف الحجم كلما امتلأت (حتى يدخل المستخدم -1).</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: مخزون مكتبة</h4>
+                                    <p>اطلب عدد الكتب واحجز مصفوفة نصوص بنفس العدد.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 7</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين <code>int arr[5];</code> و <code>int *arr = malloc(5 * sizeof(int));</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: الأولى تحجز 5 غرف ثابتة لا تتغير وتُحرر تلقائياً. الثانية تحجز ديناميكياً وتبقى موجودة حتى نستدعي free صراحة.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: ماذا يحدث إذا نسيت <code>free</code> في حلقة طويلة؟</p>
+                                    <div class="quiz-answer">الإجابة: يحدث تسريب ذاكرة (Memory Leak) — سيزداد استهلاك البرنامج للذاكرة حتى تنفد ذاكرة الجهاز.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 8,
+            title: 'المصفوفات ثنائية الأبعاد',
+            shortTitle: 'المصفوفات 2D',
+            icon: '📊',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 8</span>
+                            <h1>المصفوفات ثنائية الأبعاد (2D Arrays)</h1>
+                            <p>بناء جدول البيانات — لوحة الشطرنج وجداول الدرجات</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚀</span> الفكرة الذهنية</div>
+                                <p>تخيل مدرساً لديه 3 فصول، في كل فصل 4 طلاب:</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>المصفوفة العادية (1D):</strong> صف واحد من الطلاب</li>
+                                    <li><strong>المصفوفة ثنائية الأبعاد (2D):</strong> جدول — الصفوف = الفصول، الأعمدة = الطلاب</li>
+                                </ul>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> students[<span class="tok-number">3</span>][<span class="tok-number">4</span>];  <span class="tok-comment">// 3 صفوف، 4 أعمدة</span></code></pre>
+                                </div>
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ قاعدة العد:</strong> الصف الأول = [0]، العمود الأول = [0]. الخانة <code>[2][3]</code> = الصف الثالث، العمود الرابع.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> تعريف الجدول</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> matrix[<span class="tok-number">3</span>][<span class="tok-number">4</span>];
+
+    matrix[<span class="tok-number">0</span>][<span class="tok-number">0</span>] = <span class="tok-number">1</span>;
+    matrix[<span class="tok-number">0</span>][<span class="tok-number">1</span>] = <span class="tok-number">2</span>;
+    matrix[<span class="tok-number">1</span>][<span class="tok-number">2</span>] = <span class="tok-number">5</span>;
+    matrix[<span class="tok-number">2</span>][<span class="tok-number">3</span>] = <span class="tok-number">9</span>;
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"قيمة [0][1]: %d\\n"</span>, matrix[<span class="tok-number">0</span>][<span class="tok-number">1</span>]);
+    <span class="tok-func">printf</span>(<span class="tok-string">"قيمة [2][3]: %d\\n"</span>, matrix[<span class="tok-number">2</span>][<span class="tok-number">3</span>]);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">🎯</span> التعريف مع القيم</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> grades[<span class="tok-number">3</span>][<span class="tok-number">4</span>] = {
+        {<span class="tok-number">95</span>, <span class="tok-number">88</span>, <span class="tok-number">92</span>, <span class="tok-number">78</span>},   <span class="tok-comment">// الصف 0</span>
+        {<span class="tok-number">85</span>, <span class="tok-number">90</span>, <span class="tok-number">79</span>, <span class="tok-number">88</span>},   <span class="tok-comment">// الصف 1</span>
+        {<span class="tok-number">76</span>, <span class="tok-number">82</span>, <span class="tok-number">91</span>, <span class="tok-number">94</span>}    <span class="tok-comment">// الصف 2</span>
+    };
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"درجة الطالب الثاني في المادة الثالثة: %d\\n"</span>, grades[<span class="tok-number">1</span>][<span class="tok-number">2</span>]);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🚀</span> الحلقات المتداخلة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-type">int</span> grades[<span class="tok-number">3</span>][<span class="tok-number">4</span>] = {
+        {<span class="tok-number">95</span>, <span class="tok-number">88</span>, <span class="tok-number">92</span>, <span class="tok-number">78</span>},
+        {<span class="tok-number">85</span>, <span class="tok-number">90</span>, <span class="tok-number">79</span>, <span class="tok-number">88</span>},
+        {<span class="tok-number">76</span>, <span class="tok-number">82</span>, <span class="tok-number">91</span>, <span class="tok-number">94</span>}
+    };
+
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">3</span>; i++)    <span class="tok-comment">// الصفوف</span>
+    {
+        <span class="tok-keyword">for</span> (<span class="tok-type">int</span> j = <span class="tok-number">0</span>; j < <span class="tok-number">4</span>; j++)  <span class="tok-comment">// الأعمدة</span>
+        {
+            <span class="tok-func">printf</span>(<span class="tok-string">"%d\\t"</span>, grades[i][j]);
+        }
+        <span class="tok-func">printf</span>(<span class="tok-string">"\\n"</span>);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <p><strong>الخرج:</strong></p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">Output</span></div>
+                                    <pre><code>95  88  92  78
+85  90  79  88
+76  82  91  94</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🧮</span> جمع درجات كل طالب</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> sum;
+<span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">3</span>; i++)
+{
+    sum = <span class="tok-number">0</span>;
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> j = <span class="tok-number">0</span>; j < <span class="tok-number">4</span>; j++)
+    {
+        sum = sum + grades[i][j];
+    }
+    <span class="tok-func">printf</span>(<span class="tok-string">"مجموع الطالب %d: %d\\n"</span>, i + <span class="tok-number">1</span>, sum);
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🔍</span> تمرير الجدول إلى دالة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">void</span> <span class="tok-func">print_table</span>(<span class="tok-type">int</span> rows, <span class="tok-type">int</span> cols, <span class="tok-type">int</span> table[rows][cols])
+{
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < rows; i++)
+    {
+        <span class="tok-keyword">for</span> (<span class="tok-type">int</span> j = <span class="tok-number">0</span>; j < cols; j++)
+        {
+            <span class="tok-func">printf</span>(<span class="tok-string">"%d\\t"</span>, table[i][j]);
+        }
+        <span class="tok-func">printf</span>(<span class="tok-string">"\\n"</span>);
+    }
+}</code></pre>
+                                </div>
+                                <div class="alert alert-warning">
+                                    <strong>⚠️ قاعدة ذهبية:</strong> عند تمرير مصفوفة 2D إلى دالة، يجب تحديد عدد الأعمدة. الصفوف يمكن حذفها.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: القطر الرئيسي</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> sum = <span class="tok-number">0</span>;
+<span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">3</span>; i++) {
+    sum += matrix[i][i];  <span class="tok-comment">// العناصر حيث الصف = العمود</span>
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: جمع مصفوفتين 2x2</h4>
+                                    <p>اجمع العناصر المتناظرة وخزن النتيجة في مصفوفة ثالثة.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: قطر المصفوفة</h4>
+                                    <p>احسب مجموع القطر الرئيسي (حيث رقم الصف = رقم العمود).</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: طباعة مثلث</h4>
+                                    <p>املأ المثلث السفلي بالأرقام 1 والباقي بالأصفار.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 8</div>
+                                <div class="quiz-question">
+                                    <p>س1: إذا كان <code>int arr[2][3]</code>، كم عدد العناصر؟ وما مؤشر آخر عنصر؟</p>
+                                    <div class="quiz-answer">الإجابة: 6 عناصر. آخر عنصر هو <code>[1][2]</code> لأن الصفوف 0-1 والأعمدة 0-2.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: لماذا نستخدم حلقتين for متداخلتين للجدول 2D؟</p>
+                                    <div class="quiz-answer">الإجابة: لأننا نريد التحرك في بعدين — الخارجية للصفوف والداخلية للأعمدة داخل كل صف.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 9,
+            title: 'الهياكل Structs',
+            shortTitle: 'الهياكل',
+            icon: '🏛️',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 9</span>
+                            <h1>الهياكل (Structs)</h1>
+                            <p>تصميم قوالب البيانات الخاصة بك — أنواع بيانات مخصصة</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚀</span> الفكرة الذهنية</div>
+                                <p>تخيل استمارة توظيف تحتوي على حقول: اسم، عمر، راتب، قسم.</p>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>المصفوفات العادية:</strong> 3 قوائم منفصلة — كارثة تنظيمية</li>
+                                    <li><strong>الهيكل (Struct):</strong> استمارة واحدة تحتوي كل الحقول — كل موظف له نسخة</li>
+                                </ul>
+                                <div class="alert alert-success">
+                                    <strong>✨ الخلاصة:</strong> الهيكل يجمع أنواع بيانات مختلفة في وحدة واحدة تمثل كياناً حقيقياً.
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> تعريف الهيكل</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+<span class="tok-preprocessor">#include &lt;string.h&gt;</span>
+
+<span class="tok-keyword">struct</span> Employee {
+    <span class="tok-type">char</span> name[<span class="tok-number">50</span>];
+    <span class="tok-type">int</span> age;
+    <span class="tok-type">double</span> salary;
+    <span class="tok-type">char</span> department[<span class="tok-number">20</span>];
+};
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-keyword">struct</span> Employee emp1;
+
+    <span class="tok-func">strcpy</span>(emp1.name, <span class="tok-string">"أحمد محمد"</span>);
+    emp1.age = <span class="tok-number">30</span>;
+    emp1.salary = <span class="tok-number">5500.75</span>;
+    <span class="tok-func">strcpy</span>(emp1.department, <span class="tok-string">"تطوير"</span>);
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"===== بيانات الموظف =====\\n"</span>);
+    <span class="tok-func">printf</span>(<span class="tok-string">"الاسم: %s\\n"</span>, emp1.name);
+    <span class="tok-func">printf</span>(<span class="tok-string">"العمر: %d\\n"</span>, emp1.age);
+    <span class="tok-func">printf</span>(<span class="tok-string">"الراتب: %.2f\\n"</span>, emp1.salary);
+    <span class="tok-func">printf</span>(<span class="tok-string">"القسم: %s\\n"</span>, emp1.department);
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>struct Employee { ... };</code></td><td>صنع النوع الجديد</td></tr>
+                                            <tr><td><code>struct Employee emp1;</code></td><td>إنشاء نسخة (استمارة)</td></tr>
+                                            <tr><td><code>emp1.age = 30;</code></td><td>النقطة <code>.</code> للوصول للحقل</td></tr>
+                                            <tr><td><code>strcpy(...)</code></td><td>نسخ النص (لا يمكن <code>=</code>)</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-danger">
+                                    <strong>⚠️ لا تنسَ الفاصلة المنقوطة</strong> بعد قوس الإغلاق <code>};</code>!
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">📦</span> التعريف مع القيم</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">struct</span> Point {
+    <span class="tok-type">int</span> x;
+    <span class="tok-type">int</span> y;
+};
+
+<span class="tok-comment">// الطريقة 1: بالترتيب</span>
+<span class="tok-keyword">struct</span> Point p1 = {<span class="tok-number">10</span>, <span class="tok-number">20</span>};
+
+<span class="tok-comment">// الطريقة 2: بتسمية الحقول</span>
+<span class="tok-keyword">struct</span> Point p2 = {.x = <span class="tok-number">5</span>, .y = <span class="tok-number">15</span>};</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">🔄</span> مصفوفة من الهياكل</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-keyword">struct</span> Employee employees[<span class="tok-number">3</span>];
+
+    <span class="tok-func">strcpy</span>(employees[<span class="tok-number">0</span>].name, <span class="tok-string">"سارة"</span>);
+    employees[<span class="tok-number">0</span>].age = <span class="tok-number">25</span>;
+    employees[<span class="tok-number">0</span>].salary = <span class="tok-number">6000</span>;
+
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">3</span>; i++)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"الموظف %d: %s\\n"</span>, i + <span class="tok-number">1</span>, employees[i].name);
+    }
+
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🔗</span> الهياكل والمؤشرات (علامة السهم ->)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">void</span> <span class="tok-func">print_employee</span>(<span class="tok-keyword">struct</span> Employee *emp)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"الاسم: %s\\n"</span>, emp->name);    <span class="tok-comment">// السهم -></span>
+    <span class="tok-func">printf</span>(<span class="tok-string">"العمر: %d\\n"</span>, emp->age);
+    <span class="tok-func">printf</span>(<span class="tok-string">"الراتب: %.2f\\n"</span>, emp->salary);
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>التعبير</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>emp->name</code></td><td>اختصار لـ <code>(*emp).name</code></td></tr>
+                                            <tr><td>التفسير</td><td>"خذ المؤشر، اذهب للعنوان، خذ الحقل name"</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-pink">🧩</span> هيكل داخل هيكل</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">struct</span> Address {
+    <span class="tok-type">char</span> city[<span class="tok-number">30</span>];
+    <span class="tok-type">char</span> street[<span class="tok-number">30</span>];
+    <span class="tok-type">int</span> building_number;
+};
+
+<span class="tok-keyword">struct</span> Employee {
+    <span class="tok-type">char</span> name[<span class="tok-number">50</span>];
+    <span class="tok-type">int</span> age;
+    <span class="tok-type">double</span> salary;
+    <span class="tok-keyword">struct</span> Address address;   <span class="tok-comment">// حقل من نوع هيكل آخر</span>
+};</code></pre>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-red">✨</span> typedef — اختصار الاسم</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">typedef struct</span> {
+    <span class="tok-type">char</span> name[<span class="tok-number">50</span>];
+    <span class="tok-type">int</span> age;
+} Student;   <span class="tok-comment">// الآن Student هو اسم النوع مباشرة</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    Student s1;   <span class="tok-comment">// لا حاجة لكتابة struct</span>
+    s1.age = <span class="tok-number">20</span>;
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: نقطة في المستوى</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">struct</span> Point { <span class="tok-type">int</span> x; <span class="tok-type">int</span> y; };
+<span class="tok-keyword">struct</span> Point p1 = {<span class="tok-number">3</span>, <span class="tok-number">7</span>};
+<span class="tok-func">printf</span>(<span class="tok-string">"(%d, %d)\\n"</span>, p1.x, p1.y);  <span class="tok-comment">// (3, 7)</span></code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: هيكل الطالب</h4>
+                                    <p>عرّف Student (name, id, grade) واطلب بيانات 3 طلاب واحسب متوسط درجاتهم.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: المسافة بين نقطتين</h4>
+                                    <p>اكتب <code>calculate_distance</code> تأخذ نقطتين وتحسب المسافة الإقليدية.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: الموظف الأعلى أجراً</h4>
+                                    <p>من مصفوفة 4 موظفين، ابحث عن أعلى راتب واطبع اسمه.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 9</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين النقطة <code>.</code> والسهم <code>-></code>؟</p>
+                                    <div class="quiz-answer">الإجابة: النقطة تستخدم مع المتغير العادي (اسم الهيكل مباشرة). السهم يستخدم مع المؤشر إلى الهيكل.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: لماذا نستخدم <code>strcpy</code> بدلاً من <code>=</code> لنسخ النصوص؟</p>
+                                    <div class="quiz-answer">الإجابة: لأن المصفوفات في C لا تُنسخ مباشرة بواسطة عامل الإسناد = — فهي تعتبر عنواناً ثابتاً. strcpy تنسخ الأحرف واحدة تلو الأخرى.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }, {
+            id: 10,
+            title: 'الملفات File I/O',
+            shortTitle: 'الملفات',
+            icon: '📂',
+            content: `
+                        <div class="chapter-header">
+                            <span class="ch-badge">الفصل 10</span>
+                            <h1>الملفات (File I/O)</h1>
+                            <p>حفظ البيانات إلى الأبد — كيف تجعل برنامجك يتذكرك بعد إغلاقه</p>
+                        </div>
+
+                        <div class="chapter-tabs">
+                            <button class="chapter-tab active" data-tab="tab-theory">📖 الشرح</button>
+                            <button class="chapter-tab" data-tab="tab-examples">💡 أمثلة</button>
+                            <button class="chapter-tab" data-tab="tab-exercises">📝 تمارين</button>
+                            <button class="chapter-tab" data-tab="tab-quiz">❓ اختبار</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-theory">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">🚀</span> الفكرة الذهنية</div>
+                                <ul style="padding-right:20px;">
+                                    <li><strong>الـ RAM:</strong> مكتب صغير — يمسح عند إغلاق البرنامج</li>
+                                    <li><strong>الملف على القرص الصلب:</strong> مكتبة ضخمة — تبقى إلى الأبد</li>
+                                </ul>
+                                <p>ثلاث دوال سحرية: <code>fopen</code> (فتح)، <code>fprintf</code>/<code>fscanf</code> (قراءة/كتابة)، <code>fclose</code> (إغلاق).</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📦</span> الكتابة إلى ملف</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-preprocessor">#include &lt;stdio.h&gt;</span>
+<span class="tok-preprocessor">#include &lt;stdlib.h&gt;</span>
+
+<span class="tok-type">int</span> <span class="tok-func">main</span>(<span class="tok-type">void</span>)
+{
+    <span class="tok-comment">// "w" تعني Write — يمسح المحتوى القديم!</span>
+    FILE *file = <span class="tok-func">fopen</span>(<span class="tok-string">"my_data.txt"</span>, <span class="tok-string">"w"</span>);
+
+    <span class="tok-keyword">if</span> (file == NULL)
+    {
+        <span class="tok-func">printf</span>(<span class="tok-string">"خطأ: لم أتمكن من إنشاء الملف!\\n"</span>);
+        <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+    }
+
+    <span class="tok-func">fprintf</span>(file, <span class="tok-string">"مرحباً بالعالم! هذا أول ملف لي.\\n"</span>);
+    <span class="tok-func">fprintf</span>(file, <span class="tok-string">"الرقم السري هو: %d\\n"</span>, <span class="tok-number">1234</span>);
+
+    <span class="tok-func">fclose</span>(file);  <span class="tok-comment">// خطوة حاسمة!</span>
+
+    <span class="tok-func">printf</span>(<span class="tok-string">"تم حفظ البيانات بنجاح.\\n"</span>);
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>FILE *file</code></td><td>مؤشر للملف</td></tr>
+                                            <tr><td><code>fopen("name", "w")</code></td><td>فتح الملف للكتابة</td></tr>
+                                            <tr><td><code>fprintf(file, ...)</code></td><td>طباعة داخل الملف</td></tr>
+                                            <tr><td><code>fclose(file)</code></td><td>إغلاق الملف — تأكيد الكتابة</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-purple">📖</span> القراءة من ملف</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-type">char</span> buffer[<span class="tok-number">100</span>];
+
+FILE *file = <span class="tok-func">fopen</span>(<span class="tok-string">"my_data.txt"</span>, <span class="tok-string">"r"</span>);
+
+<span class="tok-keyword">if</span> (file == NULL)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"خطأ: الملف غير موجود!\\n"</span>);
+    <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+}
+
+<span class="tok-keyword">while</span> (<span class="tok-func">fgets</span>(buffer, <span class="tok-keyword">sizeof</span>(buffer), file) != NULL)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"%s"</span>, buffer);
+}
+
+<span class="tok-func">fclose</span>(file);</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>العنصر</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>"r"</code></td><td>نمط القراءة (Read)</td></tr>
+                                            <tr><td><code>fgets(buffer, size, file)</code></td><td>قراءة سطر واحد</td></tr>
+                                            <tr><td><code>!= NULL</code></td><td>نهاية الملف ترجع NULL</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">✏️</span> الإضافة إلى ملف (Append)</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-comment">// "a" تعني Append — أضف في نهاية الملف دون مسح</span>
+FILE *file = <span class="tok-func">fopen</span>(<span class="tok-string">"my_data.txt"</span>, <span class="tok-string">"a"</span>);</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>النمط</th><th>السلوك</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>"w"</code></td><td>يمسح القديم ويبدأ من الصفر</td></tr>
+                                            <tr><td><code>"a"</code></td><td>يحتفظ بالقديم ويضيف في النهاية</td></tr>
+                                            <tr><td><code>"r"</code></td><td>قراءة فقط</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-cyan">🏗️</span> المشروع الذهبي: حفظ بيانات الهياكل</div>
+                                <p><strong>الكتابة:</strong></p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">struct</span> Employee employees[<span class="tok-number">2</span>] = {
+    {<span class="tok-string">"سارة"</span>, <span class="tok-number">25</span>, <span class="tok-number">6000.0</span>},
+    {<span class="tok-string">"خالد"</span>, <span class="tok-number">35</span>, <span class="tok-number">8000.5</span>}
+};
+
+FILE *file = <span class="tok-func">fopen</span>(<span class="tok-string">"employees.txt"</span>, <span class="tok-string">"w"</span>);
+<span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i < <span class="tok-number">2</span>; i++)
+{
+    <span class="tok-func">fprintf</span>(file, <span class="tok-string">"%s,%d,%.2f\\n"</span>,
+            employees[i].name, employees[i].age, employees[i].salary);
+}
+<span class="tok-func">fclose</span>(file);</code></pre>
+                                </div>
+                                <p><strong>القراءة:</strong></p>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-keyword">while</span> (<span class="tok-func">fscanf</span>(file, <span class="tok-string">"%[^,],%d,%lf\\n"</span>, emp.name, &emp.age, &emp.salary) == <span class="tok-number">3</span>)
+{
+    <span class="tok-func">printf</span>(<span class="tok-string">"الاسم: %s, العمر: %d, الراتب: %.2f\\n"</span>,
+           emp.name, emp.age, emp.salary);
+}</code></pre>
+                                </div>
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead><tr><th>الجزء</th><th>المعنى</th></tr></thead>
+                                        <tbody>
+                                            <tr><td><code>%[^,]</code></td><td>اقرأ كل الحروف حتى الفاصلة</td></tr>
+                                            <tr><td><code>,</code></td><td>تخطي الفاصلة</td></tr>
+                                            <tr><td><code>%d</code></td><td>قراءة العمر</td></tr>
+                                            <tr><td><code>%lf</code></td><td>قراءة الراتب (double)</td></tr>
+                                            <tr><td><code>== 3</code></td><td>تحقق من نجاح قراءة 3 عناصر</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-examples">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-blue">💡</span> مثال: كتابة وقراءة</div>
+                                <div class="code-block">
+                                    <div class="code-header"><span class="code-lang">C</span><button class="copy-btn">نسخ</button></div>
+                                    <pre><code><span class="tok-comment">// الكتابة</span>
+<span class="tok-func">fprintf</span>(file, <span class="tok-string">"Hello\\n"</span>);
+
+<span class="tok-comment">// القراءة</span>
+<span class="tok-func">fgets</span>(line, <span class="tok-number">100</span>, file);</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-exercises">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-green">📝</span> تمارين عملية</div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 1: سجل الزوار</h4>
+                                    <p>اطلب اسم المستخدم وأضفه (Append) إلى ملف <code>visitors.txt</code>.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 2: حساب المجموع من ملف</h4>
+                                    <p>أنشئ <code>numbers.txt</code> بـ 5 أرقام، ثم اقرأهم واحسب متوسطهم.</p>
+                                </div>
+                                <div class="exercise-item">
+                                    <h4>التمرين 3: المفكرة الذكية (تحدي)</h4>
+                                    <p>قائمة: (1. كتابة ملاحظة، 2. عرض الملاحظات) — خزن في <code>notes.txt</code>.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-quiz">
+                            <div class="card">
+                                <div class="card-title"><span class="icon icon-orange">❓</span> اختبار الفصل 10</div>
+                                <div class="quiz-question">
+                                    <p>س1: ما الفرق بين نمط <code>"w"</code> و <code>"a"</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: <code>"w"</code> يمسح الملف القديم ويبدأ من الصفر، <code>"a"</code> يحتفظ بالمحتوى القديم ويضيف الجديد في النهاية.</div>
+                                </div>
+                                <div class="quiz-question">
+                                    <p>س2: لماذا نضع <code>&</code> أمام <code>emp.age</code> في fscanf ولا نضعها أمام <code>emp.name</code>؟</p>
+                                    <div class="quiz-answer">الإجابة: <code>emp.name</code> هي مصفوفة (عنوانها موجود بالفعل)، أما <code>emp.age</code> فهي متغير عادي نحتاج لعنوانه (<code>&</code>) حتى تضع fscanf القيمة فيه.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `
+        }];
+
+        // ===== APP LOGIC =====
+        let activeChapter = 0;
+        let completedChapters = JSON.parse(localStorage.getItem('c_completed') || '{}');
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebarNav');
+            nav.innerHTML = '';
+            chapters.forEach((ch, idx) => {
+                const isCompleted = completedChapters[idx] === true;
+                const div = document.createElement('div');
+                div.className = `nav-chapter ${idx === activeChapter ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
+                div.setAttribute('data-chapter', idx);
+                div.innerHTML = `
+                            <span class="ch-num">${idx}</span>
+                            <span class="ch-title">${ch.shortTitle}</span>
+                            <span class="ch-check">${isCompleted ? '✓' : ''}</span>
+                        `;
+                div.addEventListener('click', () => switchChapter(idx));
+                nav.appendChild(div);
+            });
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const total = chapters.length;
+            const done = Object.values(completedChapters).filter(v => v === true).length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('progressPercent').textContent = pct + '%';
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        function switchChapter(idx) {
+            activeChapter = idx;
+            // Update sidebar
+            document.querySelectorAll('.nav-chapter').forEach((el, i) => {
+                el.classList.toggle('active', i === idx);
+            });
+            // Update content
+            renderContent(idx);
+            // Scroll to top of content
+            document.getElementById('contentArea').scrollIntoView({ behavior: 'smooth' });
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.remove('open');
+            // Save last viewed
+            localStorage.setItem('c_lastChapter', idx);
+        }
+
+        function renderContent(idx) {
+            const area = document.getElementById('contentArea');
+            area.innerHTML = chapters[idx].content;
+            // Setup copy buttons
+            setupCopyButtons();
+            // Setup tabs
+            setupTabs();
+            // Setup complete button
+            setupCompleteButton(idx);
+            // Apply syntax highlighting
+            highlightCode();
+        }
+
+        function setupCopyButtons() {
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const codeBlock = this.closest('.code-block');
+                    const code = codeBlock.querySelector('code').innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        this.textContent = '✓ تم النسخ';
+                        this.classList.add('copied');
+                        setTimeout(() => {
+                            this.textContent = 'نسخ';
+                            this.classList.remove('copied');
+                        }, 2000);
+                    }).catch(() => {
+                        this.textContent = 'فشل النسخ';
+                        setTimeout(() => { this.textContent = 'نسخ'; }, 2000);
+                    });
+                });
+            });
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.chapter-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabGroup = this.closest('.chapter-tabs');
+                    const contentId = this.getAttribute('data-tab');
+                    // Remove active from all tabs in this group
+                    tabGroup.querySelectorAll('.chapter-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    // Hide all tab contents in the parent chapter section
+                    const section = this.closest('.chapter-section') || document;
+                    const tabContents = section.querySelectorAll('.tab-content');
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    const target = document.getElementById(contentId);
+                    if (target) target.classList.add('active');
+                });
+            });
+        }
+
+        function setupCompleteButton(idx) {
+            const btn = document.createElement('button');
+            btn.className = `complete-btn ${completedChapters[idx] ? 'completed' : ''}`;
+            btn.textContent = completedChapters[idx] ? '✓ مكتمل' : 'إتمام هذا الفصل';
+            btn.addEventListener('click', function() {
+                if (completedChapters[idx]) return;
+                completedChapters[idx] = true;
+                localStorage.setItem('c_completed', JSON.stringify(completedChapters));
+                renderSidebar();
+                renderContent(idx);
+            });
+            // Append after chapter content
+            const contentArea = document.getElementById('contentArea');
+            contentArea.appendChild(btn);
+        }
+
+        function highlightCode() {
+            document.querySelectorAll('.code-block pre code').forEach(code => {
+                let text = code.innerHTML;
+                // Add syntax highlighting classes (simple)
+                text = text.replace(/(\/\/[^\n<]*)/g, '<span class="tok-comment">$1</span>');
+                text = text.replace(/(#include[^\n<]*)/g, '<span class="tok-preprocessor">$1</span>');
+                text = text.replace(/\b(if|else|while|for|do|return|struct|typedef|switch|case|break|continue|void|int|char|float|double|long|short|unsigned|signed|const)\b/g,
+                    '<span class="tok-keyword">$1</span>');
+                text = text.replace(/(&lt;stdio\.h&gt;|&lt;stdlib\.h&gt;|&lt;string\.h&gt;|&lt;math\.h&gt;)/g,
+                    '<span class="tok-preprocessor">$1</span>');
+                code.innerHTML = text;
+            });
+        }
+
+        // Search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                const allCards = document.querySelectorAll('.card, .chapter-header, .exercise-item, .quiz-question');
+                let found = false;
+
+                allCards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    if (query === '' || text.includes(query)) {
+                        card.style.display = '';
+                        found = true;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Show/hide content area
+                const contentArea = document.getElementById('contentArea');
+                if (!found && query !== '') {
+                    contentArea.innerHTML = '<div class="card"><p>لا توجد نتائج مطابقة.</p></div>';
+                } else if (query === '') {
+                    renderContent(activeChapter);
+                }
+            });
+        }
+
+        // Mobile toggle
+        function setupMobileToggle() {
+            const toggle = document.getElementById('mobileToggle');
+            const sidebar = document.getElementById('sidebar');
+            toggle.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+            });
+        }
+
+        // Initialize
+        function init() {
+            renderSidebar();
+            const lastChapter = parseInt(localStorage.getItem('c_lastChapter') || '0');
+            if (lastChapter >= 0 && lastChapter < chapters.length) {
+                activeChapter = lastChapter;
+            }
+            renderContent(activeChapter);
+            setupSearch();
+            setupMobileToggle();
+            // Update sidebar active state
+            document.querySelectorAll('.nav-chapter').forEach((el, i) => {
+                el.classList.toggle('active', i === activeChapter);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
